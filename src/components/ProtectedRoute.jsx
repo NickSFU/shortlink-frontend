@@ -1,5 +1,6 @@
 import { Navigate } from "react-router-dom";
 
+/* защита от неавторизованныхъ пользователей*/
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("token");
 
