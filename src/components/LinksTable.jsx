@@ -7,6 +7,18 @@ function LinksTable({ links, onEdit, onDelete }) {
     await navigator.clipboard.writeText(value);
   }
 
+  // убирает http:// и https:// из исходной ссылки только для отображения
+  function formatOriginalURL(value) {
+    return value.replace(/^https?:\/\//, "");
+  }
+
+  // заменяет localhost:8080 на shortlink и убирает протокол только для отображения
+  function formatShortURL(value) {
+    return value
+      .replace(/^https?:\/\//, "")
+      .replace(/^localhost:8080/, "shortlink");
+  }
+
   // если у пользователя нет ссылок, показываем сообщение
   if (links.length === 0) {
     return (
@@ -21,7 +33,14 @@ function LinksTable({ links, onEdit, onDelete }) {
       <h2>Мои ссылки</h2>
 
       <div className="table-wrapper">
-        <table>
+        <table className="links-table">
+          <colgroup>
+            <col className="col-original" />
+            <col className="col-short" />
+            <col className="col-code" />
+            <col className="col-actions" />
+          </colgroup>
+
           <thead>
             <tr>
               <th>Исходный URL</th>
@@ -32,52 +51,72 @@ function LinksTable({ links, onEdit, onDelete }) {
           </thead>
 
           <tbody>
-            {/* выводим каждую ссылку отдельной строкой таблицы */}
             {links.map((link) => (
               <tr key={link.code}>
                 {/* исходная длинная ссылка */}
-                <td className="url-cell">{link.original_url}</td>
+                <td className="url-cell">
+                  <div className="tooltip-wrapper">
+                    <span className="truncate-text">
+                      {formatOriginalURL(link.original_url)}
+                    </span>
+
+                    <div className="custom-tooltip">
+                      {link.original_url}
+                    </div>
+                  </div>
+                </td>
 
                 {/* готовая короткая ссылка */}
-                <td>
-                  <a href={link.short_url} target="_blank" rel="noreferrer">
-                    {link.short_url}
-                  </a>
+                <td className="short-url-cell">
+                  <div className="tooltip-wrapper">
+                    <a
+                      className="truncate-text"
+                      href={link.short_url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {formatShortURL(link.short_url)}
+                    </a>
+
+                    <div className="custom-tooltip">
+                      {link.short_url}
+                    </div>
+                  </div>
                 </td>
 
                 {/* короткий код ссылки */}
-                <td>{link.code}</td>
+                <td className="code-cell">
+                  <span className="code-text">{link.code}</span>
+                </td>
 
                 {/* действия над ссылкой */}
-                <td className="actions">
-                  {/* копирование короткой ссылки */}
-                  <button
-                    className="secondary-button"
-                    onClick={() => copyToClipboard(link.short_url)}
-                  >
-                    Копировать
-                  </button>
+                <td className="actions-cell">
+                  <div className="actions">
+                    <button
+                      className="secondary-button"
+                      onClick={() => copyToClipboard(link.short_url)}
+                    >
+                      Копировать
+                    </button>
 
-                  {/* открытие модального окна изменения короткого кода */}
-                  <button
-                    className="secondary-button"
-                    onClick={() => onEdit(link)}
-                  >
-                    Изменить
-                  </button>
+                    <button
+                      className="secondary-button"
+                      onClick={() => onEdit(link)}
+                    >
+                      Изменить
+                    </button>
 
-                  {/* переход на страницу статистики выбранной ссылки */}
-                  <Link className="secondary-link" to={`/stats/${link.code}`}>
-                    Статистика
-                  </Link>
+                    <Link className="secondary-link" to={`/stats/${link.code}`}>
+                      Статистика
+                    </Link>
 
-                  {/* удаление короткой ссылки */}
-                  <button
-                    className="danger-button"
-                    onClick={() => onDelete(link.code)}
-                  >
-                    Удалить
-                  </button>
+                    <button
+                      className="danger-button"
+                      onClick={() => onDelete(link.code)}
+                    >
+                      Удалить
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

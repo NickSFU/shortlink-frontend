@@ -7,7 +7,7 @@ function LoginPage() {
   // хук для программного перехода между страницами
   const navigate = useNavigate();
 
-  // email, который вводит пользователь
+  // email который вводит пользователь
   const [email, setEmail] = useState("");
 
   // пароль который вводит пользователь
@@ -16,79 +16,43 @@ function LoginPage() {
   // текст ошибки при неудачной авторизации
   const [error, setError] = useState("");
 
-  // ошибка поля email
-  const [emailError, setEmailError] = useState("");
-
-  // ошибка поля password
-  const [passwordError, setPasswordError] = useState("");
-
-  // флаг загрузки чтобы блокировать кнопку во время запроса
+  // флаг загрузки, чтобы блокировать кнопку во время запроса
   const [loading, setLoading] = useState(false);
 
-  function validateEmail(value) {
-    const emailValue = value.trim();
-
-    if (!emailValue) {
-      return "Введите email";
-    }
-
-    const emailRegexp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailRegexp.test(emailValue)) {
-      return "Введите корректный email";
-    }
-
-    return "";
-  }
-
-  function validatePassword(value) {
-    if (!value) {
-      return "Введите пароль";
-    }
-
-    return "";
-  }
-
-  // обработка отправки формы входа
+  // обработка отправки формы авторизации
   async function handleSubmit(event) {
     event.preventDefault();
 
-    // очищаем старые ошибки
+    // очищаем старую ошибку
     setError("");
-    setEmailError("");
-    setPasswordError("");
 
-    const currentEmailError = validateEmail(email);
-    const currentPasswordError = validatePassword(password);
-
-    setEmailError(currentEmailError);
-    setPasswordError(currentPasswordError);
-
-    if (currentEmailError || currentPasswordError) {
-      return;
-    }
-
-    // включаем состояние загрузки только после успешной проверки
+    // включаем состояние загрузки
     setLoading(true);
 
     try {
+      const normalizedEmail = email.trim().toLowerCase();
+
       // отправляем email и пароль на backend
       const data = await login({
-        email: email.trim().toLowerCase(),
+        email: normalizedEmail,
         password,
       });
 
-      // сохраняем JWT-токен в localStorage
-      // он будет использоваться для авторизованных запросов
+      // сохраняем JWT-токен и email пользователя
       localStorage.setItem("token", data.token);
+      localStorage.setItem("email", normalizedEmail);
 
       // после успешного входа переводим пользователя в личный кабинет
       navigate("/dashboard");
     } catch {
-      // показываем ошибку, если backend отклонил авторизацию
+      // показываем ошибку, если авторизация не удалась
       setError("Неверный email или пароль");
+
+      // очищаем поля после неправильного email или пароля
+      setEmail("");
+      setPassword("");
     } finally {
-      // выключаем состояние загрузки независимо от результата запроса
+      // выключаем состояние загрузки независимо от результата
       setLoading(false);
     }
   }
@@ -99,7 +63,7 @@ function LoginPage() {
       <form className="auth-card" onSubmit={handleSubmit}>
         <h1>Вход</h1>
 
-        {/* отображение ошибки, если она есть */}
+        {/* отображение ошибки если она есть */}
         {error && <p className="error">{error}</p>}
 
         {/* поле ввода email */}
@@ -110,14 +74,11 @@ function LoginPage() {
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);
-              setEmailError("");
               setError("");
             }}
             required
           />
         </label>
-
-        {emailError && <p className="error">{emailError}</p>}
 
         {/* поле ввода пароля */}
         <label>
@@ -127,14 +88,11 @@ function LoginPage() {
             value={password}
             onChange={(event) => {
               setPassword(event.target.value);
-              setPasswordError("");
               setError("");
             }}
             required
           />
         </label>
-
-        {passwordError && <p className="error">{passwordError}</p>}
 
         {/* кнопка входа во время запроса блокируется */}
         <button type="submit" disabled={loading}>
