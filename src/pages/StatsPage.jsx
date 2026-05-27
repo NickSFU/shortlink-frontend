@@ -104,7 +104,7 @@ function StatsPage() {
 
               <StatCard
                 title="Топовый источник"
-                value={stats.top_referer || "Нет данных"}
+                value={stats.top_referer || "Прямой переход"}
               />
             </section>
 
