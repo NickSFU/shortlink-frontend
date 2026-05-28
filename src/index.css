@@ -153,7 +153,7 @@ label {
   margin-top: 16px;
   padding: 12px;
   border-radius: 10px;
-  background: #eff6ff;
+  background: hsl(213, 57%, 82%);
   display: flex;
   align-items: center;
   justify-content: space-between;
